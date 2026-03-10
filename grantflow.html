@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrantFlow — Consultancy Services</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & ROOT ──────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --sidebar-w: 260px;
+  --header-h:  54px;
+  --tabs-h:    52px;
+
+  --b50:  #eff6ff; --b100: #dbeafe; --b200: #bfdbfe;
+  --b300: #93c5fd; --b400: #60a5fa; --b500: #3b82f6;
+  --b600: #2563eb; --b700: #1d4ed8; --b800: #1e40af;
+
+  --s50:  #f8fafc; --s100: #f1f5f9; --s150: #edf1f7;
+  --s200: #e2e8f0; --s300: #cbd5e1; --s400: #94a3b8;
+  --s500: #64748b; --s600: #475569; --s700: #334155;
+  --s800: #1e293b; --s900: #0f172a;
+
+  --grn:    #22c55e; --grn-d:  #16a34a;
+  --grn50:  #f0fdf4; --grn200: #bbf7d0; --grn700: #15803d;
+
+  --red50:  #fff1f2; --red200: #fecdd3;
+  --red600: #dc2626; --red700: #b91c1c;
+
+  --white:  #ffffff;
+  --ff: 'Albert Sans', sans-serif;
+  --fm: 'JetBrains Mono', monospace;
+}
+
+html, body {
+  height: 100%; overflow: hidden;
+  font-family: var(--ff);
+  background: var(--s100);
+  color: var(--s800);
+  -webkit-font-smoothing: antialiased;
+  font-size: 13px;
+}
+
+/* ─── LAYOUT SHELL ──────────────────────────────────────────────────── */
+.app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ─── SIDEBAR ───────────────────────────────────────────────────────── */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--white);
+  border-right: 1px solid var(--s200);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+  z-index: 200;
+}
+
+/* Logo */
+.sidebar-logo {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--s200);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.logo-mark {
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--b600), var(--b800));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(37,99,235,.3);
+}
+.logo-text { display: flex; flex-direction: column; gap: 1px; }
+.logo-name {
+  font-size: 15px; font-weight: 800; color: var(--s900);
+  letter-spacing: -.3px; line-height: 1.1;
+}
+.logo-name span { color: var(--b600); }
+.logo-sub {
+  font-family: var(--fm); font-size: 8px; font-weight: 500;
+  color: var(--s400); letter-spacing: 1.8px; text-transform: uppercase;
+}
+
+/* Nav */
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 0 0; }
+.nav-section-label {
+  font-family: var(--fm); font-size: 9px; font-weight: 700;
+  letter-spacing: 1.8px; text-transform: uppercase;
+  color: var(--s400); padding: 0 14px; margin: 10px 0 4px;
+}
+.nav-link {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 14px; font-size: 12.5px; color: var(--s600);
+  cursor: pointer; border-left: 3px solid transparent;
+  transition: all .15s; text-decoration: none;
+}
+.nav-link:hover { background: var(--s50); color: var(--s900); }
+.nav-link.active {
+  background: var(--b50); color: var(--b700); font-weight: 600;
+  border-left-color: var(--b600);
+}
+.nav-link.sub { padding-left: 28px; font-size: 12px; }
+.nav-divider { height: 1px; background: var(--s150); margin: 6px 0; }
+.nav-icon { font-size: 13px; opacity: .6; flex-shrink: 0; }
+
+.sidebar-footer {
+  padding: 12px;
+  border-top: 1px solid var(--s200);
+  flex-shrink: 0;
+}
+.new-btn {
+  width: 100%; padding: 9px;
+  background: var(--grn); color: var(--white);
+  border: none; border-radius: 8px; cursor: pointer;
+  font-family: var(--ff); font-size: 12.5px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background .15s;
+}
+.new-btn:hover { background: var(--grn-d); }
+
+/* ─── MAIN AREA ─────────────────────────────────────────────────────── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+/* ─── HEADER (fixed within main) ───────────────────────────────────── */
+.top-header {
+  height: var(--header-h);
+  background: var(--white);
+  border-bottom: 1px solid var(--s200);
+  box-shadow: 0 1px 5px rgba(15,23,42,.06);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px;
+  flex-shrink: 0;
+  z-index: 100;
+}
+.hd-left { display: flex; flex-direction: column; gap: 1px; }
+.hd-title {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 15px; font-weight: 700; color: var(--s900); cursor: pointer;
+  transition: color .2s;
+}
+.hd-title:hover { color: var(--b600); }
+.hd-title svg { opacity: .4; flex-shrink: 0; }
+.hd-meta {
+  font-size: 11px; color: var(--s400);
+  display: flex; align-items: center; gap: 5px;
+}
+.hd-status-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--grn); flex-shrink: 0;
+}
+.hd-right { display: flex; align-items: center; gap: 8px; }
+
+/* Language */
+.lang-pill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 5px 11px; border-radius: 7px;
+  border: 1px solid var(--s200); background: var(--s50);
+  font-family: var(--fm); font-size: 11px; font-weight: 600;
+  color: var(--s600); cursor: pointer; transition: all .15s;
+  letter-spacing: .5px; user-select: none;
+}
+.lang-pill:hover { border-color: var(--b300); background: var(--b50); color: var(--b700); }
+.lang-pill svg { color: var(--s400); flex-shrink: 0; }
+.lang-pill:hover svg { color: var(--b400); }
+
+.hd-divider { width: 1px; height: 24px; background: var(--s200); }
+
+/* User card */
+.user-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 5px 11px 5px 7px; border-radius: 9px;
+  border: 1px solid var(--s200); background: var(--s50);
+  cursor: pointer; transition: all .15s;
+}
+.user-card:hover { border-color: var(--b300); background: var(--b50); }
+.user-avatar {
+  width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--b500), var(--b700));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--fm); font-size: 10px; font-weight: 700; color: var(--white);
+  letter-spacing: .3px;
+}
+.user-info-col { display: flex; flex-direction: column; gap: 1px; }
+.user-email { font-size: 12px; font-weight: 600; color: var(--s800); line-height: 1.2; }
+.user-sub {
+  font-size: 10.5px; color: var(--s400);
+  display: flex; align-items: center; gap: 4px; line-height: 1.2;
+}
+.user-region {
+  background: var(--b100); color: var(--b700);
+  padding: 0 5px; border-radius: 3px;
+  font-family: var(--fm); font-size: 9px; font-weight: 700;
+  letter-spacing: .3px;
+}
+.user-chevron { color: var(--s300); flex-shrink: 0; }
+.user-card:hover .user-chevron { color: var(--b300); }
+
+/* Logout */
+.logout-btn {
+  width: 32px; height: 32px; border-radius: 7px; flex-shrink: 0;
+  border: 1px solid var(--s200); background: var(--s50);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--s400); transition: all .15s;
+}
+.logout-btn:hover { border-color: #fca5a5; background: var(--red50); color: var(--red600); }
+
+/* ─── WORKFLOW TABS ─────────────────────────────────────────────────── */
+.workflow-tabs {
+  height: var(--tabs-h);
+  background: var(--white);
+  border-bottom: 2px solid var(--s200);
+  box-shadow: 0 2px 4px rgba(15,23,42,.04);
+  display: flex; align-items: center; gap: 5px;
+  padding: 0 18px; overflow-x: auto; flex-shrink: 0;
+  z-index: 90;
+}
+.workflow-tabs::-webkit-scrollbar { height: 0; }
+
+.tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 13px; border-radius: 7px; border: 2px solid transparent;
+  font-size: 11.5px; font-weight: 600; cursor: pointer;
+  transition: all .15s; white-space: nowrap; flex-shrink: 0;
+}
+.tab.done   { background: var(--grn); color: var(--white); border-color: var(--grn-d); }
+.tab.active { background: var(--b600); color: var(--white); border-color: var(--b700);
+              box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+.tab.pending { background: var(--s100); color: var(--s400); border-color: var(--s200); cursor: default; }
+.tab-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(255,255,255,.5);
+}
+.tab.pending .tab-dot { background: var(--s300); }
+.tab.active .tab-dot  { background: rgba(255,255,255,.9); }
+
+/* ─── SCROLLABLE CONTENT ────────────────────────────────────────────── */
+.content {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 22px 24px 60px;
+  background: var(--s100);
+}
+.content::-webkit-scrollbar { width: 5px; }
+.content::-webkit-scrollbar-track { background: transparent; }
+.content::-webkit-scrollbar-thumb { background: var(--s300); border-radius: 3px; }
+
+/* ─── PAGE SECTION HEADING ──────────────────────────────────────────── */
+.page-heading {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 18px; padding-bottom: 12px;
+  border-bottom: 2px solid var(--b100);
+}
+.page-heading svg { color: var(--b500); flex-shrink: 0; }
+.page-heading-text {
+  font-size: 13.5px; font-weight: 700; color: var(--s900);
+}
+.page-heading-badge {
+  background: var(--b100); color: var(--b800);
+  padding: 2px 9px; border-radius: 5px;
+  font-size: 10.5px; font-weight: 700;
+  font-family: var(--fm); letter-spacing: .3px;
+}
+
+/* ─── CARD ──────────────────────────────────────────────────────────── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--s200);
+  border-radius: 11px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15,23,42,.03), 0 2px 8px rgba(15,23,42,.04);
+  margin-bottom: 14px;
+}
+.card-header {
+  display: flex; align-items: center; gap: 9px;
+  padding: 10px 18px;
+  background: var(--s50); border-bottom: 1px solid var(--s150);
+}
+.card-header-icon {
+  width: 23px; height: 23px; border-radius: 6px; flex-shrink: 0;
+  background: var(--b50); border: 1px solid var(--b200);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: var(--b600);
+}
+.card-header-title { font-size: 12.5px; font-weight: 700; color: var(--s900); }
+
+/* ─── KEY PARAMS ────────────────────────────────────────────────────── */
+.params-table { width: 100%; border-collapse: collapse; }
+.params-table tr { border-bottom: 1px solid var(--s150); transition: background .1s; }
+.params-table tr:last-child { border-bottom: none; }
+.params-table tr:hover td { background: var(--b50); }
+.params-table td { padding: 9px 18px; vertical-align: top; line-height: 1.65; }
+.params-table td:first-child {
+  width: 170px; font-size: 12px; font-weight: 700;
+  color: var(--s700); white-space: nowrap; padding-right: 10px;
+}
+.params-table td:last-child { font-size: 12px; color: var(--s500); }
+.params-table .warn { color: var(--red600) !important; }
+
+/* ─── NARRATIVE ─────────────────────────────────────────────────────── */
+.narrative {
+  padding: 15px 18px; font-size: 12.5px; line-height: 1.8;
+  color: var(--s600); border-bottom: 1px solid var(--s150);
+}
+
+/* ─── SECTION BAR ───────────────────────────────────────────────────── */
+.sec-bar {
+  display: flex; align-items: center; gap: 8px; padding: 7px 18px;
+  background: var(--b50);
+  border-top: 1px solid var(--b100); border-bottom: 1px solid var(--b100);
+}
+.sec-bar-sym { font-family: var(--fm); font-size: 11px; color: var(--b600); font-weight: 700; }
+.sec-bar-label {
+  font-family: var(--fm); font-size: 9.5px; font-weight: 700;
+  letter-spacing: 1.6px; text-transform: uppercase; color: var(--b700);
+}
+
+/* ─── ITEMS ─────────────────────────────────────────────────────────── */
+.item { display: flex; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--s150); }
+.item:last-of-type { border-bottom: none; }
+.item-badge {
+  width: 25px; height: 25px; border-radius: 6px; flex-shrink: 0;
+  background: var(--b100); border: 1px solid var(--b200);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--fm); font-size: 10px; font-weight: 700;
+  color: var(--b700); margin-top: 1px;
+}
+.item-content { flex: 1; }
+.item-label { font-size: 12.5px; font-weight: 600; color: var(--s800); margin-bottom: 6px; line-height: 1.4; }
+.fact { display: flex; gap: 9px; padding: 3px 0; border-top: 1px solid var(--s100); }
+.fact:first-of-type { border-top: none; }
+.fact-id {
+  font-family: var(--fm); font-size: 9.5px; font-weight: 500;
+  color: var(--b400); min-width: 28px; flex-shrink: 0; padding-top: 2px;
+}
+.fact-text { font-size: 12px; line-height: 1.7; color: var(--s500); }
+
+/* ─── REQUIREMENTS SPLIT ────────────────────────────────────────────── */
+.req-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.req-col { padding: 13px 18px; }
+.req-col.must { border-right: 1px solid var(--s200); }
+.req-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 20px; margin-bottom: 10px;
+  font-family: var(--fm); font-size: 8.5px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+}
+.req-badge.must { background: var(--red50); border: 1px solid var(--red200); color: var(--red700); }
+.req-badge.may  { background: var(--grn50); border: 1px solid var(--grn200); color: var(--grn700); }
+.req-dot { width: 5px; height: 5px; border-radius: 50%; }
+.must .req-dot { background: var(--red600); }
+.may  .req-dot { background: var(--grn-d); }
+.req-row { display: flex; gap: 9px; padding: 6px 0; border-bottom: 1px solid var(--s100); }
+.req-row:last-child { border-bottom: none; }
+.req-id { font-family: var(--fm); font-size: 9.5px; font-weight: 600; min-width: 28px; flex-shrink: 0; padding-top: 2px; }
+.must .req-id { color: var(--red600); }
+.may  .req-id { color: var(--grn-d); }
+.req-text { font-size: 11.5px; line-height: 1.65; color: var(--s500); }
+
+/* ─── SCROLLBAR ─────────────────────────────────────────────────────── */
+.sidebar-nav::-webkit-scrollbar { width: 4px; }
+.sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: var(--s200); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ═══ SIDEBAR ═══════════════════════════════════════════════════ -->
+  <aside class="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <!-- G letterform -->
+          <path d="M11 3.5C6.86 3.5 3.5 6.86 3.5 11C3.5 15.14 6.86 18.5 11 18.5C14.54 18.5 17.53 16.21 18.35 13H13V10.5H18.5V11C18.5 15.14 15.14 18.5 11 18.5"
+                stroke="white" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+          <!-- flow dots -->
+          <circle cx="13"   cy="11.75" r=".9" fill="#93c5fd"/>
+          <circle cx="15.5" cy="11.75" r=".9" fill="#bfdbfe"/>
+          <circle cx="18"   cy="11.75" r=".9" fill="rgba(255,255,255,.5)"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <div class="logo-name">Grant<span>Flow</span></div>
+        <div class="logo-sub">grant management · ai</div>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Organization</div>
+      <a class="nav-link" href="#">
+        <span class="nav-icon">⊞</span> About Organization
+      </a>
+
+      <div class="nav-divider"></div>
+      <div class="nav-section-label">Applications</div>
+      <a class="nav-link" href="#">
+        <span class="nav-icon">▣</span> Applications Catalog
+      </a>
+      <a class="nav-link sub" href="#">AP 260310</a>
+      <a class="nav-link sub active" href="#">Consultancy Services</a>
+      <a class="nav-link sub" href="#">SF Test</a>
+      <a class="nav-link sub" href="#">Analysis error test - slava</a>
+      <a class="nav-link sub" href="#">Emergency Funding for NY</a>
+      <a class="nav-link sub" href="#">Huge Sergey's RFP Test</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="new-btn">＋ New Application</button>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══════════════════════════════════════════════════════ -->
+  <div class="main">
+
+    <!-- HEADER -->
+    <header class="top-header">
+      <div class="hd-left">
+        <div class="hd-title">
+          Consultancy Services
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+        </div>
+        <div class="hd-meta">
+          <span class="hd-status-dot"></span>
+          Progress: 100%&nbsp;&nbsp;·&nbsp;&nbsp;Status: Completed
+        </div>
+      </div>
+      <div class="hd-right">
+        <div class="lang-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          EN
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="hd-divider"></div>
+        <div class="user-card">
+          <div class="user-avatar">TE</div>
+          <div class="user-info-col">
+            <span class="user-email">test@example.com</span>
+            <span class="user-sub">
+              Acme Corp &nbsp;·&nbsp;
+              <span class="user-region">Region 2</span>
+            </span>
+          </div>
+          <svg class="user-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <button class="logout-btn" title="Logout">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- WORKFLOW TABS -->
+    <div class="workflow-tabs">
+      <div class="tab done"><span class="tab-dot"></span>1. Upload</div>
+      <div class="tab active"><span class="tab-dot"></span>2. Analysis</div>
+      <div class="tab done"><span class="tab-dot"></span>3. Project Info</div>
+      <div class="tab done"><span class="tab-dot"></span>4. LOI</div>
+      <div class="tab done"><span class="tab-dot"></span>5. Application</div>
+      <div class="tab pending"><span class="tab-dot"></span>6. Activities</div>
+      <div class="tab pending"><span class="tab-dot"></span>7. Team</div>
+      <div class="tab done"><span class="tab-dot"></span>8. Budget</div>
+      <div class="tab done"><span class="tab-dot"></span>9. Final Review</div>
+    </div>
+
+    <!-- SCROLLABLE CONTENT -->
+    <main class="content">
+
+      <!-- Section heading -->
+      <div class="page-heading">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <span class="page-heading-text">Grant Analysis &amp; Requirements</span>
+        <span class="page-heading-badge">Analysis</span>
+      </div>
+
+      <!-- ── KEY PARAMETERS ──────────────────────────────────────── -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">ⓘ</div>
+          <span class="card-header-title">Key Parameters</span>
+        </div>
+        <table class="params-table">
+          <tbody>
+            <tr>
+              <td>Deadline:</td>
+              <td class="warn">Conflicting in corpus: RFP states offers must be received on or before 2025-11-04; latest 09:30 (GMT). A UNICEF listing snippet states deadline 2025-11-10 00:00 (GMT 0.00).</td>
+            </tr>
+            <tr>
+              <td>Budget Range:</td>
+              <td>Not specified (RFP requires all-inclusive cost in financial proposal; tranche payments specified as 20% of total contract sum at each milestone).</td>
+            </tr>
+            <tr>
+              <td>Project Duration:</td>
+              <td>12 months: 2025-11-15 to 2026-11-14</td>
+            </tr>
+            <tr>
+              <td>Focus Area:</td>
+              <td>Develop an evidence-based strategy with a costed 2-year implementation plan to enhance faith leader engagement across diverse religious traditions and programmatic areas for child rights promotion; support establishment/strengthening of a coordinated interfaith platform/mechanism for integrated UNICEF sector engagement with faith actors.</td>
+            </tr>
+            <tr>
+              <td>Geographic Scope:</td>
+              <td>Ghana (location: Greater Accra and visits to other locations in Ghana as required)</td>
+            </tr>
+            <tr>
+              <td>Eligible Applicants:</td>
+              <td>Institution/firm with minimum 7 years' experience working on social and behaviour change and advocacy interventions; team of at least 3 experts with specified skills; at least one team member with demonstrated understanding of religious dynamics in Ghana (Christian, Muslim, and traditional religious leaders) and faith-based programming.</td>
+            </tr>
+            <tr>
+              <td>Funding Type:</td>
+              <td>Local Request for Proposal (LRFP) / procurement for consultancy services</td>
+            </tr>
+            <tr>
+              <td>Matching Requirements:</td>
+              <td>Not specified.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ── GRANT SUMMARY ───────────────────────────────────────── -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">▤</div>
+          <span class="card-header-title">Grant Summary</span>
+        </div>
+
+        <div class="narrative">
+          This UNICEF Ghana LRFP seeks a qualified firm to deliver a 12-month consultancy establishing an evidence-based faith-based engagement approach to promote child rights in Ghana. The work spans mapping and baseline research, a human-centred co-design workshop, a costed 2-year action plan, induction training and advocacy tools, and creation/strengthening of an interfaith coordination mechanism. Deliverables are milestone-driven with defined reporting formats and at least four coordination meetings plus an annual interfaith high-level event. Proposals are subject to strict administrative compliance, including email-only submission, separate technical and financial emails, attachment/file-size rules, and Ghana Cedis-only pricing. The corpus includes conflicting deadline/date references, making deadline verification and strict adherence to UNICEF's controlling instructions critical to avoid invalidation.
+        </div>
+
+        <!-- OPERATIONAL DETAILS -->
+        <div class="sec-bar">
+          <span class="sec-bar-sym">■</span>
+          <span class="sec-bar-label">Operational Details</span>
+        </div>
+
+        <div class="item">
+          <div class="item-badge">1</div>
+          <div class="item-content">
+            <div class="item-label">Language of proposal submission</div>
+            <div class="fact"><span class="fact-id">1.1</span><span class="fact-text">Exact language not specified, but related information includes: bid form fields and UNICEF instructions presented in English; invoices must be in English per the UNICEF general terms and conditions text.</span></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-badge">2</div>
+          <div class="item-content">
+            <div class="item-label">Proposal submission method and packaging</div>
+            <div class="fact"><span class="fact-id">2.1</span><span class="fact-text">Proposals will ONLY be received by email.</span></div>
+            <div class="fact"><span class="fact-id">2.2</span><span class="fact-text">Technical Proposal (including administrative documents) must be emailed to gha-techbids@unicef.org.</span></div>
+            <div class="fact"><span class="fact-id">2.3</span><span class="fact-text">Financial Proposal must be emailed to gha-finbids@unicef.org.</span></div>
+            <div class="fact"><span class="fact-id">2.4</span><span class="fact-text">No other recipient should be "Cc" or "Bcc" in the email submission (otherwise disqualified).</span></div>
+            <div class="fact"><span class="fact-id">2.5</span><span class="fact-text">Technical and Price proposals must be separate attachments and clearly indicated in the file name.</span></div>
+            <div class="fact"><span class="fact-id">2.6</span><span class="fact-text">Email links (cloud folders/download links) are not acceptable and will be invalidated.</span></div>
+            <div class="fact"><span class="fact-id">2.7</span><span class="fact-text">Electronic submissions can be sent in batches not exceeding 23 MB per email.</span></div>
+            <div class="fact"><span class="fact-id">2.8</span><span class="fact-text">Subject line must show LRPS for Services reference no: 9200638 — "LRFP# 9200638 Mapping and Technical Support for Faith-Based Engagement".</span></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-badge">3</div>
+          <div class="item-content">
+            <div class="item-label">Period of performance</div>
+            <div class="fact"><span class="fact-id">3.1</span><span class="fact-text">Duration: 12 months — 2025-11-15 to 2026-11-14.</span></div>
+          </div>
+        </div>
+
+        <div class="item" style="border-bottom:none">
+          <div class="item-badge">4</div>
+          <div class="item-content">
+            <div class="item-label">Core deliverable schedule (milestones)</div>
+            <div class="fact"><span class="fact-id">4.1</span><span class="fact-text">Month 1: Inception report (implementation plan; methodology for mapping/engagement; baseline assessment framework).</span></div>
+            <div class="fact"><span class="fact-id">4.2</span><span class="fact-text">Month 3: Baseline study and mapping outputs including digital databases and an insights brief.</span></div>
+            <div class="fact"><span class="fact-id">4.3</span><span class="fact-text">Month 5: One co-design workshop and a costed 2-year action plan.</span></div>
+            <div class="fact"><span class="fact-id">4.4</span><span class="fact-text">Month 8: Training/orientation curriculum/materials; one training delivered; pre/post training evaluation.</span></div>
+            <div class="fact"><span class="fact-id">4.5</span><span class="fact-text">Month 10: Four coordination meeting summaries/actions; advocacy tools; high-level event summary.</span></div>
+            <div class="fact"><span class="fact-id">4.6</span><span class="fact-text">Month 12: Follow-up assessment insights brief and final report.</span></div>
+          </div>
+        </div>
+
+        <!-- FINANCIAL SUMMARY -->
+        <div class="sec-bar">
+          <span class="sec-bar-sym">■</span>
+          <span class="sec-bar-label">Financial Summary</span>
+        </div>
+
+        <div class="item">
+          <div class="item-badge">5</div>
+          <div class="item-content">
+            <div class="item-label">Payment structure</div>
+            <div class="fact"><span class="fact-id">5.1</span><span class="fact-text">Month 3 — Activity 2 tranche: 20% of Total Contract Sum.</span></div>
+            <div class="fact"><span class="fact-id">5.2</span><span class="fact-text">Month 5 — Activity 3 tranche: 20% of Total Contract Sum.</span></div>
+            <div class="fact"><span class="fact-id">5.3</span><span class="fact-text">Month 8 — Training deliverables tranche: 20% of Total Contract Sum.</span></div>
+            <div class="fact"><span class="fact-id">5.4</span><span class="fact-text">Month 10 — Coordination/advocacy tranche: 20% of Total Contract Sum.</span></div>
+            <div class="fact"><span class="fact-id">5.5</span><span class="fact-text">Month 12 — M&amp;E final tranche: 20% of Total Contract Sum.</span></div>
+          </div>
+        </div>
+
+        <div class="item" style="border-bottom:none">
+          <div class="item-badge">6</div>
+          <div class="item-content">
+            <div class="item-label">Currency and cost rules</div>
+            <div class="fact"><span class="fact-id">6.1</span><span class="fact-text">Currency must be Ghana Cedis (GHS); any offer in another currency will be invalidated.</span></div>
+            <div class="fact"><span class="fact-id">6.2</span><span class="fact-text">Bidder must provide an all-inclusive cost factoring in all cost implications including travel.</span></div>
+          </div>
+        </div>
+
+        <!-- REQUIREMENTS -->
+        <div class="sec-bar">
+          <span class="sec-bar-sym">■</span>
+          <span class="sec-bar-label">Requirements</span>
+        </div>
+
+        <div class="req-grid">
+          <div class="req-col must">
+            <div class="req-badge must"><span class="req-dot"></span>Must</div>
+            <div class="req-row must"><span class="req-id">9.1</span><span class="req-text">Submit by email only to specified addresses with no CC/BCC; technical and financial proposals as separate attachments.</span></div>
+            <div class="req-row must"><span class="req-id">9.2</span><span class="req-text">Use the bid form and schedule(s) enclosed; complete and submit bid form pages 1–10.</span></div>
+            <div class="req-row must"><span class="req-id">9.3</span><span class="req-text">Ensure the subject line includes the LRPS/LRFP reference number 9200638 as instructed.</span></div>
+            <div class="req-row must"><span class="req-id">9.4</span><span class="req-text">Keep the technical proposal free of any price information.</span></div>
+            <div class="req-row must"><span class="req-id">9.5</span><span class="req-text">Submit the financial proposal in Ghana Cedis (GHS) only.</span></div>
+            <div class="req-row must"><span class="req-id">9.6</span><span class="req-text">Meet the institution minimum experience: at least 7 years in social and behaviour change and advocacy interventions.</span></div>
+            <div class="req-row must"><span class="req-id">9.7</span><span class="req-text">Provide a team of at least 3 experts covering faith-based programming, SBC/HCD strategy, social/behavioural research, and M&amp;E.</span></div>
+            <div class="req-row must"><span class="req-id">9.8</span><span class="req-text">At least one team member must demonstrate understanding of religious dynamics in Ghana — Christian, Muslim, and traditional religious leaders.</span></div>
+            <div class="req-row must"><span class="req-id">9.9</span><span class="req-text">Provide company policy evidence on child labor, safeguarding, and prevention of sexual exploitation and abuse (PSEA).</span></div>
+          </div>
+          <div class="req-col may">
+            <div class="req-badge may"><span class="req-dot"></span>May</div>
+            <div class="req-row may"><span class="req-id">10.1</span><span class="req-text">Submit proposals in batches of up to 23 MB per email if needed.</span></div>
+            <div class="req-row may"><span class="req-id">10.2</span><span class="req-text">Provide supplementary documentation supporting team qualifications.</span></div>
+            <div class="req-row may"><span class="req-id">10.3</span><span class="req-text">Break down the financial proposal by each component for clarity in evaluation.</span></div>
+            <div class="req-row may"><span class="req-id">10.4</span><span class="req-text">Provide details of organizational sustainability management policy/system including targets and achievements.</span></div>
+          </div>
+        </div>
+
+      </div><!-- /card grant summary -->
+
+    </main><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+</body>
+</html>
